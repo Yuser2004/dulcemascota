@@ -164,10 +164,11 @@ button {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  pointer-events: none;
-  z-index: 20;
+  /* Cambiamos pointer-events a auto para que el contenedor escuche clics */
+  pointer-events: auto; 
+  /* Subimos el z-index para que esté por encima de TODO */
+  z-index: 99999; 
 }
-
 .info__wrapper {
   position: relative;
   width: 100%;
@@ -175,8 +176,12 @@ button {
   display: flex;
   justify-content: center;
   align-items: flex-end;
+  /* Importante: para que no bloquee los botones laterales, 
+     el wrapper debe dejar pasar clics excepto donde hay contenido */
+  pointer-events: none; 
 }
 
+/* Aseguramos que solo el bloque visible pueda recibir clics */
 .info {
   position: absolute;
   bottom: 0;
@@ -185,9 +190,13 @@ button {
   padding: 20px 10px;
   background: linear-gradient(to top, rgba(0,0,0,0.95), rgba(0,0,0,0.6) 60%, transparent);
   border-radius: 0 0 12px 12px;
-  transition: transform 800ms ease, opacity 800ms ease;
+  transition: transform 800ms ease, opacity 800ms ease, visibility 800ms ease;
+  
+  /* Por defecto, los textos están ocultos para el mouse */
+  opacity: 0;
+  pointer-events: none; 
+  visibility: hidden; 
 }
-
 .info .text {
   color: #fff;
   font-family: "Montserrat", sans-serif;
@@ -209,9 +218,25 @@ button {
 .info .location::before, .info .location::after { display: none; }
 .info .description { font-size: 0.85rem; opacity: 0.9; }
 
-.info.current--info { opacity: 1; transform: translateY(0); }
-.info.previous--info, .info.next--info { opacity: 0; transform: translateY(20px); }
-
+.info.current--info {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto; /* Activa clics */
+  visibility: visible;   /* Lo hace presente para el navegador */
+}
+/* Las demás info se mantienen totalmente fuera del camino */
+.info.previous--info, 
+.info.next--info {
+  opacity: 0;
+  transform: translateY(20px);
+  pointer-events: none;
+  visibility: hidden;
+}
+/* 3. Asegúrate de que el enlace también permita clics */
+.info a {
+  pointer-events: auto;
+  display: inline-block; /* Para que el área del link rodee bien al botón */
+}
 /* --- PANTALLAS GRANDES --- */
 @media only screen and (min-width: 1024px) {
   :root {
@@ -240,3 +265,138 @@ button {
 
 .support { position: absolute; right: 20px; bottom: 20px; z-index: 100; }
 .support a { color: #fff; font-size: 1.5rem; margin-left: 10px; }
+.btn-buy {
+    position: relative; /* Esto permite que el z-index funcione */
+    margin-top: 20px;
+    padding: 15px 35px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: white;
+    z-index: 10;
+    background: linear-gradient(45deg, #25D366, #128C7E); 
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.3s ease;
+    box-shadow: 0 10px 20px rgba(37, 211, 102, 0.3);
+    animation: pulse 2s infinite;
+}
+
+.btn-buy:hover {
+    transform: scale(1.05);
+    background: linear-gradient(45deg, #128C7E, #25D366);
+    box-shadow: 0 15px 30px rgba(37, 211, 102, 0.5);
+}
+
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7); }
+    70% { box-shadow: 0 0 0 15px rgba(37, 211, 102, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+}
+/* --- HEADER --- */
+.main-header {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    padding: 20px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 100;
+    font-family: "Montserrat", sans-serif;
+}
+
+.logo {
+    color: #fff;
+    font-weight: 800;
+    font-size: 1.2rem;
+    letter-spacing: 2px;
+}
+
+.logo span { color: #f1c40f; }
+
+.header-badge {
+    background: rgba(241, 196, 15, 0.2);
+    color: #f1c40f;
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    border: 1px solid #f1c40f;
+}
+
+/* --- GARANTÍAS --- */
+.guarantees-container {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 20px;
+    z-index: 100;
+    width: 90%;
+    justify-content: center;
+}
+
+.guarantee-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: #fff;
+    font-family: "Montserrat", sans-serif;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 10px;
+    border-radius: 10px;
+    backdrop-filter: blur(5px);
+    flex: 1;
+    max-width: 120px;
+}
+
+.guarantee-item i {
+    color: #25D366; /* Verde para dar confianza */
+    font-size: 1.2rem;
+    margin-bottom: 5px;
+}
+
+.guarantee-item span {
+    font-size: 0.65rem;
+    text-align: center;
+    font-weight: 500;
+    line-height: 1.2;
+}
+
+/* Ajuste para móvil: esconder soporte para no amontonar */
+@media only screen and (max-width: 768px) {
+    .support { display: none; }
+    .guarantees-container { bottom: 15px; gap: 10px; }
+}
+.price-container {
+    margin: 10px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-family: "Montserrat", sans-serif;
+}
+
+.price-old {
+    color: rgba(255, 255, 255, 0.5);
+    text-decoration: line-through;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.price-current {
+    color: #f1c40f; /* Color amarillo llamativo */
+    font-size: 2rem;
+    font-weight: 800;
+    text-shadow: 0 0 10px rgba(241, 196, 15, 0.3);
+}
+
+/* Ajuste para que el texto de descripción no quede muy pegado */
+.info .description {
+    margin-top: 10px;
+    font-size: 0.85rem;
+    line-height: 1.4;
+}
